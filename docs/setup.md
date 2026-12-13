@@ -38,8 +38,9 @@ from the Windows PC. In PowerShell, run
 `Test-NetConnection SERVER-TAILNET-HOST -Port 4000` with your actual hostname and port
 and look for `TcpTestSucceeded : True`.
 
-**Check:** Find the computer in the DureClaw Server dashboard's device list. The Agent
-runs the build on that computer and returns the result through the bus.
+**Check:** Open the DureClaw Server dashboard. If the new Agent is waiting for approval,
+approve that computer's registration, then check that it appears online in the device
+list. The Agent runs the build on that computer and returns the result through the bus.
 
 ## 3. Connect your coding tool
 
