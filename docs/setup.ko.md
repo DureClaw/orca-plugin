@@ -1,0 +1,137 @@
+# DureClaw 연결과 첫 원격 빌드
+
+[English](setup.md) · [플러그인 README](../README.ko.md)
+
+사설망을 연결하고 원격 Agent를 설치한 다음 [Orca](#orca) 또는 [Codex](#codex)를 설정하세요.
+첫 빌드에는 .NET SDK가 설치된 Windows PC를 사용할 수 있습니다.
+
+## 1. 사설망 연결
+
+작업을 분배할 컴퓨터에 버스를 제공하는 DureClaw 서버를 설치합니다. 서버와 작업을 맡길 모든
+원격 컴퓨터에 Tailscale을 설치하고 같은 테일넷에 가입하세요. Orca나 Codex가 별도 컴퓨터에서
+실행된다면 그 컴퓨터도 같은 사설망을 통해 서버에 접속할 수 있어야 합니다. DureClaw 포트는
+사설망에서만 접근할 수 있게 두세요. 이 가이드는 Tailscale을 사용하며, DureClaw는 사설망 구성
+방법으로 Headscale도 안내합니다.
+[DureClaw 서버 및 운영체제별 가이드](https://dureclaw.baryon.ai/start/) ·
+[Tailscale 다운로드](https://tailscale.com/download) · [DureClaw의 Headscale 안내](https://dureclaw.baryon.ai/#safe)
+
+**확인:** 원격 컴퓨터와 코딩 도구를 실행하는 컴퓨터에서 `tailscale ping SERVER-TAILNET-HOST`를
+실행하세요. 서버의 Tailscale IP 또는 호스트 이름을 사용합니다. 코딩 도구가 서버에서 실행된다면
+원격 컴퓨터에서만 접속을 확인하면 됩니다.
+[Tailscale CLI 문서](https://tailscale.com/docs/reference/tailscale-cli#ping)
+
+## 2. 원격 Agent 설치
+
+작업을 맡길 Windows PC마다 별도의 **DureClaw Agent**를 설치합니다. 설치 프로그램에 서버의
+노드 연결 주소(예: `ws://SERVER-TAILNET-HOST:4000`)를 입력하고 `builder` 역할을 선택한 뒤
+Agent를 실행하세요. 서버에서 다른 노드 포트를 쓰면 해당 포트를 입력하세요. macOS, Linux,
+라즈베리파이는 운영체제별 가이드를 참고하세요.
+[공식 Windows Agent 설치 프로그램(x64)](https://github.com/DureClaw/homepage/releases/download/v0.5.7/DureClaw-Agent-Setup-0.5.7.exe) ·
+[DureClaw 운영체제별 가이드](https://dureclaw.baryon.ai/start/)
+
+**확인:** DureClaw 서버 제어판의 기기 목록에 그 컴퓨터가 나타나는지 확인하세요. Agent는 해당
+컴퓨터에서 빌드를 실행하고 버스를 통해 결과를 돌려줍니다.
+
+## 3. 코딩 도구 연결
+
+### Orca
+
+1. Orca 컴퓨터에서 Orca 1.4.276 이상을 사용하고, Orca가 띄운 에이전트의 `PATH`에 Node.js 18
+   이상이 있는지 확인합니다. **Settings → Plugins**의 커뮤니티 목록에서 **DureClaw**를 찾고,
+   MCP 서버 하나를 등록하는 권한을 확인한 뒤 설치하세요.
+   [Orca 커뮤니티 목록](https://orca.dev/plugins/dureclaw/orca-plugin-dureclaw)
+
+   CLI로 설치하려면 `orca plugin install dureclaw.dureclaw --catalog community`를 실행하세요.
+   권한을 검토한 뒤 Orca가 출력한 승인 명령을 다시 실행합니다.
+2. DureClaw 서버에서 별도의 원격 MCP 서비스를 SSE 모드로 켭니다. 공식 저장소의 소스로 MCP
+   서버를 실행한다면 `mcp` 디렉터리에서 `bun install`로 의존성을 설치한 뒤
+   `bun run src/index.ts --sse --host SERVER_TAILSCALE_IP`를 실행하세요. 서버의 실제 Tailscale
+   IP를 사용하고, 실행 환경의 `PHOENIX_URL`에 버스 주소를 설정합니다. 서버가 요구하면
+   `OAH_SECRET`도 로컬 실행 환경에 설정하세요. 기본 MCP 주소는
+   `http://SERVER-TAILNET-HOST:4001/sse`입니다. Orca 컴퓨터에서
+   `curl http://SERVER-TAILNET-HOST:4001/health`를 실행하세요. 실제 서버 주소와 포트를 사용해
+   `"transport": "sse"`와 `"connected": true`가 나오는지 확인합니다. 이 결과는 원격 MCP에
+   접속할 수 있고 서비스가 DureClaw 버스에 연결됐다는 뜻입니다.
+   [DureClaw SSE 서버 설정](https://github.com/DureClaw/dureclaw/blob/main/mcp/src/index.ts#L27-L36)
+3. Orca의 코딩 에이전트가 실행되는 컴퓨터에 `~/.dureclaw/orca-plugin.json`을 만듭니다.
+   Windows 경로는 `%USERPROFILE%\.dureclaw\orca-plugin.json`입니다.
+
+   ```json
+   {
+     "url": "http://SERVER-TAILNET-HOST:4001/sse"
+   }
+   ```
+
+   서버가 비밀값을 요구하면 로컬 설정 파일의 `token`에 서버의 `OAH_SECRET` 값을 넣으세요.
+   파일은 본인만 읽을 수 있게 하고(macOS/Linux에서는 `chmod 600 ~/.dureclaw/orca-plugin.json`),
+   비밀값은 URL이나 채팅에 넣지 마세요. MCP 서버 주소에서 경로를 생략하면 플러그인이 `/sse`를
+   붙입니다. 에이전트 환경에 `DURECLAW_MCP_URL`, `DURECLAW_MCP_TOKEN`,
+   `DURECLAW_ORCA_CONFIG`가 설정돼 있으면 해당 값이 우선합니다.
+
+**확인:** **Settings → MCP servers**의 **From plugins**에 `dureclaw`가 있는지 확인하고 사용 중인
+에이전트와 워크스페이스에서 활성화하세요. `orca mcp list`로도 등록을 확인할 수 있습니다.
+
+### Codex
+
+Codex는 Bun으로 로컬 DureClaw MCP 서버를 실행해 stdio로 통신합니다. 이 MCP 서버는
+`ws://SERVER-TAILNET-HOST:4000`에서 DureClaw 서버의 **버스**에 연결합니다. Orca, Claude Code,
+Agent Skill 없이 설정할 수 있습니다.
+[DureClaw의 Codex 설정](https://github.com/DureClaw/dureclaw#codex--cursor--vs-code--그-밖의-mcp-클라이언트) ·
+[Codex MCP 문서](https://developers.openai.com/codex/mcp)
+
+Codex 컴퓨터에 Git과 Bun을 설치한 뒤 다음을 실행하세요.
+
+```sh
+git clone https://github.com/DureClaw/dureclaw.git
+cd dureclaw/mcp
+bun install
+```
+
+Codex 사용자 설정 파일(`~/.codex/config.toml`)에 MCP 서버를 등록합니다. 내려받은 저장소의 절대
+경로와 실제 노드 연결 주소를 사용하세요.
+
+```toml
+[mcp_servers.dureclaw]
+command = "bun"
+args = ["run", "/absolute/path/to/dureclaw/mcp/src/index.ts"]
+env_vars = ["OAH_SECRET"]
+
+[mcp_servers.dureclaw.env]
+PHOENIX_URL = "ws://SERVER-TAILNET-HOST:4000"
+```
+
+서버가 비밀값을 요구하면 Codex를 실행하는 환경에 `OAH_SECRET`을 설정하세요. 설정 파일에는
+환경 변수 이름만 적습니다. `codex mcp list`로 등록을 확인하고, 새 Codex 세션에서 `/mcp`로
+실행 중인 MCP 서버를 확인하세요. 이어서 아래에서 실제 연결을 확인합니다.
+
+## 4. 연결과 노드 확인
+
+새 코딩 에이전트 세션을 열고 DureClaw의 `get_presence` 도구를 호출해 달라고 요청하세요.
+`"connected": true`와 함께 `agents`에 내 원격 노드가 보이면 실제 서버에서 MCP 도구를 사용할
+수 있습니다. Orca의 상태 확인과 Codex의 MCP 등록 확인은 그 전 단계입니다.
+
+- **Tailscale에는 PC가 보이지만 DureClaw에는 없음:** 원격 Agent를 실행하고 노드 연결 주소를
+  확인하세요. 원격 PC에서 `localhost`는 그 PC 자신을 가리킵니다. 서버의 Tailscale IP 또는
+  호스트 이름을 사용하세요.
+- **Orca에서 HTTP 401:** 로컬 설정의 `token`이 서버의 `OAH_SECRET`과 같은지 본인만 확인하고
+  새 세션을 시작하세요. Codex에서는 서버가 비밀값을 요구하는 경우 실행 환경에 같은
+  `OAH_SECRET`이 설정돼 있는지 확인하세요.
+- **연결이 끊겼거나 노드가 없음:** `connected`가 false면 MCP 서비스의 버스 연결을 확인하세요.
+  버스는 연결돼 있고 노드만 없으면 Agent 실행 상태와 서버 제어판의 승인 상태를 확인하세요.
+
+## 5. Windows에서 샘플 빌드 실행
+
+.NET SDK가 설치돼 있고, 본인이 소유했거나 사용 허락을 받은 노드를 사용하세요.
+`builder@WINDOWS-PC`를 앞에서 확인한 노드 이름으로 바꿔 다음과 같이 요청할 수 있습니다.
+
+> DureClaw로 `builder@WINDOWS-PC`에 작업을 하나 보내 줘. 새 임시 폴더에서
+> `dotnet new console -o dureclaw-sample`과 `dotnet build dureclaw-sample`을 실행하고,
+> 종료 코드와 빌드 출력의 마지막 20줄을 보고하도록 요청해 줘. 돌려받은 작업 ID로
+> `get_notifications`를 확인해서 작업이 끝나면 결과를 보여 줘.
+
+**확인:** 작업이 완료됐는지, 종료 코드가 `0`인지 확인하세요. 알림에서 출력이 잘리면 DureClaw
+서버 제어판의 작업 기록에서 전체 결과를 확인할 수 있습니다. 별도로 진행한 실제 Windows PC
+테스트는 [검증 기록](../README.md#compatibility-what-was-and-was-not-verified)에 있습니다.
+
+조직에서 쓰거나 서버를 포함해 3대 이상을 동시에 연결하려면
+[DureClaw 개인판·엔터프라이즈 비교](https://dureclaw.baryon.ai/pricing/)를 참고하세요.
