@@ -17,7 +17,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
-        node: [18, 22]
+        node: [18, 22, 24]
+        # The exact Node release on which the adapter crashed while exiting on a real
+        # Windows PC (exit code 0xC0000409), kept so that regression stays covered.
+        include:
+          - os: windows-2025
+            node: 24.15.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
