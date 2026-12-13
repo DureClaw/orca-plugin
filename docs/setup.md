@@ -27,11 +27,16 @@ coding tool runs on the server itself, check reachability from the remote comput
 ## 2. Install the remote Agent
 
 Install the separate **DureClaw Agent** on each remote Windows PC. Enter the server's node
-address in the installer (for example, `ws://SERVER-TAILNET-HOST:4000`), choose the
-`builder` role, and start the Agent. Use the server's actual node port if it differs.
+address in the installer (for example, `ws://SERVER-TAILNET-HOST:4000`), leave `builder`
+in the role field, and start the Agent. Use the server's actual node port if it differs.
 Follow the platform guide for macOS, Linux, or Raspberry Pi.
 [Official Windows Agent installer (x64)](https://github.com/DureClaw/homepage/releases/download/v0.5.7/DureClaw-Agent-Setup-0.5.7.exe) ·
 [DureClaw platform guide](https://dureclaw.baryon.ai/start/)
+
+If Setup reports that it cannot reach the server, verify the hostname and node port
+from the Windows PC. In PowerShell, run
+`Test-NetConnection SERVER-TAILNET-HOST -Port 4000` with your actual hostname and port
+and look for `TcpTestSucceeded : True`.
 
 **Check:** Find the computer in the DureClaw Server dashboard's device list. The Agent
 runs the build on that computer and returns the result through the bus.

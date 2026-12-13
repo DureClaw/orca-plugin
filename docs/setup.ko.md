@@ -27,11 +27,16 @@ v0.5.7 서버 바이너리를 직접 실행할 때는 `OAH_BIND_IP`에 서버의
 ## 2. 원격 Agent 설치
 
 작업을 맡길 Windows PC마다 별도의 **DureClaw Agent**를 설치합니다. 설치 프로그램에 서버의
-노드 연결 주소(예: `ws://SERVER-TAILNET-HOST:4000`)를 입력하고 `builder` 역할을 선택한 뒤
-Agent를 실행하세요. 서버에서 다른 노드 포트를 쓰면 해당 포트를 입력하세요. macOS, Linux,
-라즈베리파이는 운영체제별 가이드를 참고하세요.
+노드 연결 주소(예: `ws://SERVER-TAILNET-HOST:4000`)를 입력하고 역할 입력란에 기본값
+`builder`를 그대로 둔 뒤 Agent를 실행하세요. 서버에서 다른 노드 포트를 쓰면 해당 포트를
+입력하세요. macOS, Linux, 라즈베리파이는 운영체제별 가이드를 참고하세요.
 [공식 Windows Agent 설치 프로그램(x64)](https://github.com/DureClaw/homepage/releases/download/v0.5.7/DureClaw-Agent-Setup-0.5.7.exe) ·
 [DureClaw 운영체제별 가이드](https://dureclaw.baryon.ai/start/)
+
+설치 프로그램에서 서버에 접속할 수 없다고 나오면 Windows PC에서 서버의 호스트 이름과 노드
+포트를 확인하세요. PowerShell에서 실제 호스트 이름과 포트로
+`Test-NetConnection SERVER-TAILNET-HOST -Port 4000`을 실행해 `TcpTestSucceeded : True`가
+나오는지 확인합니다.
 
 **확인:** DureClaw 서버 제어판의 기기 목록에 그 컴퓨터가 나타나는지 확인하세요. Agent는 해당
 컴퓨터에서 빌드를 실행하고 버스를 통해 결과를 돌려줍니다.
