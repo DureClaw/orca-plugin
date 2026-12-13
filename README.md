@@ -112,6 +112,18 @@ what its result looks like, is decided by DureClaw and the node, not by this plu
 A task runs with the node's own permissions on that machine. Send tasks only to machines you
 own or are allowed to use.
 
+## Optional: DureClaw Enterprise
+
+This plugin is free and open source (MIT). It has no paid tier, licence check, tracking or
+limit of its own, and nothing in it changes with the DureClaw plan you use.
+
+The DureClaw server you connect it to has its own terms. Its Personal edition is free for one
+person on up to 2 computers connected at the same time, including the server. Connecting 3 or
+more computers at the same time, or use by an organisation (several people sharing one
+server), needs DureClaw Enterprise. If that is your situation, the official page has the
+details: [compare DureClaw Personal and Enterprise](https://dureclaw.baryon.ai/pricing/) (in
+Korean).
+
 ## Permissions
 
 What Orca shows before you approve, and what it means:
