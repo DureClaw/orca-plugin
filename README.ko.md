@@ -6,9 +6,13 @@
 
 자세한 설명(권한, 문제 해결, 호환성)은 [영문 README](README.md)에 있습니다.
 
-> **상태: 0.1.0, 초기 버전.** macOS의 Orca 1.4.309에서 로컬 테스트용 가짜 서버(fixture)와, 버스 없이
-> 띄운 공개 DureClaw MCP 서버 코드로 확인했습니다. **실제 DureClaw 서버와 실제 Windows 노드에서는
-> 아직 확인하지 않았습니다.**
+> **상태: 0.1.0, 초기 버전.** macOS의 Orca에서 로컬 테스트용 가짜 서버(fixture)로 확인했고, 실제
+> DureClaw 서버에서도 끝까지 확인했습니다. Orca가 띄운 에이전트가 이 플러그인으로 실제 Windows PC
+> (Windows 11 x64, Node 24.15.0)에 빌드 작업을 보냈고, PC가 이 저장소를 새 임시 폴더에 받아
+> `orca-plugin.json`을 다시 만들고(저장소의 파일과 바이트 단위로 동일) 어댑터 테스트 8개를 모두
+> 통과한 뒤 결과가 Orca로 돌아왔습니다. 긴 출력은 `get_notifications`에서 잘려 보이므로 전체 출력과
+> 종료 코드는 DureClaw 서버의 작업 기록에서 확인했습니다. GitHub에서 `orca plugin install`로
+> 설치하는 경로는 **아직 확인하지 않았습니다.**
 
 ## 하지 않는 일
 
@@ -36,7 +40,7 @@ curl http://<서버 주소>:4001/health
 ## 1. 설치
 
 ```sh
-orca plugin install DureClaw/orca-plugin
+orca plugin install DureClaw/orca-plugin-dureclaw
 ```
 
 처음에는 Orca가 거절하면서 플러그인이 받게 될 권한(`node -e …`로 시작하는 MCP 서버 `dureclaw` 하나)을

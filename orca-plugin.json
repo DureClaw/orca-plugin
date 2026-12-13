@@ -10,7 +10,7 @@
     "name": "DureClaw",
     "url": "https://dureclaw.baryon.ai"
   },
-  "repository": "https://github.com/DureClaw/orca-plugin",
+  "repository": "https://github.com/DureClaw/orca-plugin-dureclaw",
   "license": "MIT",
   "homepage": "https://dureclaw.baryon.ai",
   "engines": {
