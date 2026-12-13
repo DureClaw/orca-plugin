@@ -1,7 +1,21 @@
 # DureClaw for Orca
 
-Connect the agents [Orca](https://github.com/stablyai/orca) launches to your own
-[DureClaw](https://dureclaw.baryon.ai) devices.
+**DureClaw connects your computers to the coding tool you already use, not only to Claude.
+In [Orca](https://github.com/stablyai/orca), this plugin is the native way in:** it connects
+the agents Orca launches to your own [DureClaw](https://dureclaw.baryon.ai) devices.
+
+Where DureClaw plugs in, by kind of connection:
+
+- **Orca, native plugin (this repository).** Installed from Orca; every agent Orca launches
+  gets the `dureclaw` tools.
+- **Other coding tools, over MCP (set up in each tool).** The
+  [DureClaw README](https://github.com/DureClaw/dureclaw#readme) documents the setup for
+  Codex, Cursor, VS Code, Gemini CLI (as an extension) and Claude Code (as a plugin), and the
+  same MCP server works in other MCP-compatible coding tools. Those setups are DureClaw's
+  own; this plugin neither installs nor tests them.
+- **Agent Skills (instructions only).** DureClaw also ships `SKILL.md` files that tell an
+  agent when and how to use the bus. Installing the skills alone does not connect a tool to
+  your devices; that needs one of the two connections above.
 
 The plugin adds one MCP server, `dureclaw`, to Orca. It forwards the agent's MCP messages to
 the DureClaw remote MCP endpoint **you** configure, so an agent in Orca can list your nodes,

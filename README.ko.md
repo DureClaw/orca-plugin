@@ -1,8 +1,21 @@
 # Orca용 DureClaw — 빠른 시작
 
-[Orca](https://github.com/stablyai/orca)가 실행하는 에이전트를 내 [DureClaw](https://dureclaw.baryon.ai)
-기기에 연결합니다. 플러그인은 Orca에 `dureclaw` MCP 서버 하나를 추가하고, 에이전트의 MCP 메시지를
-**내가 설정한** DureClaw 원격 MCP 주소로 전달합니다.
+**DureClaw는 Claude만이 아니라, 지금 쓰는 코딩 도구에 내 컴퓨터들을 연결합니다.
+[Orca](https://github.com/stablyai/orca)에서는 이 플러그인이 기본 연결 방법입니다.** Orca가 실행하는
+에이전트를 내 [DureClaw](https://dureclaw.baryon.ai) 기기에 연결합니다. 플러그인은 Orca에 `dureclaw`
+MCP 서버 하나를 추가하고, 에이전트의 MCP 메시지를 **내가 설정한** DureClaw 원격 MCP 주소로 전달합니다.
+
+DureClaw가 연결되는 방식은 세 가지로 나뉩니다.
+
+- **Orca — 네이티브 플러그인(이 저장소).** Orca에서 설치하면 Orca가 실행하는 모든 에이전트가
+  `dureclaw` 도구를 받습니다.
+- **다른 코딩 도구 — MCP 연결(각 도구에서 설정).** [DureClaw README](https://github.com/DureClaw/dureclaw#readme)에
+  Codex, Cursor, VS Code, Gemini CLI(확장), Claude Code(플러그인) 설정 방법이 있고, 같은 MCP 서버를
+  다른 MCP 호환 코딩 도구에서도 쓸 수 있습니다. 이 설정들은 DureClaw 쪽 기능이며, 이 플러그인이
+  설치하거나 테스트하지 않습니다.
+- **Agent Skills — 사용 안내만.** DureClaw는 에이전트에게 버스를 언제 어떻게 쓰는지 알려 주는
+  `SKILL.md`도 제공합니다. 스킬만 설치해서는 도구가 내 기기에 연결되지 않습니다. 위 두 연결 중
+  하나가 필요합니다.
 
 자세한 설명(권한, 문제 해결, 호환성)은 [영문 README](README.md)에 있습니다.
 
