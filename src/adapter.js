@@ -7,14 +7,28 @@
 //   - strings use single quotes and never span lines,
 //   - no dependencies: Node 18+ built-ins only.
 const fs = require('fs');
-const os = require('os');
-const path = require('path');
+const say = (message) => process.stderr.write('dureclaw-orca: ' + message + '\n');
 const die = (message) => {
-  process.stderr.write('dureclaw-orca: ' + message + '\n');
+  say(message);
   process.exit(1);
 };
+// Once the stream is being opened, shutdown never calls process.exit() directly: with a
+// stream or request still open that crashes Node 24 on Windows (exit code 0xC0000409)
+// instead of reporting 0 or 1. quit() sets the exit code, aborts what is open and lets
+// Node end by itself; its timer only fires if something still holds the process.
+const stop = new AbortController();
+let code;
+const quit = (status, message) => {
+  if (code === undefined) {
+    code = process.exitCode = status;
+    message && say(message);
+    stop.abort();
+    process.stdin.destroy();
+    setTimeout(() => process.exit(code), 3000).unref();
+  }
+};
 const env = process.env;
-const file = env.DURECLAW_ORCA_CONFIG || path.join(os.homedir(), '.dureclaw', 'orca-plugin.json');
+const file = env.DURECLAW_ORCA_CONFIG || require('path').join(require('os').homedir(), '.dureclaw', 'orca-plugin.json');
 let config = {};
 try {
   config = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -44,7 +58,7 @@ if (sse.pathname === '/') {
   sse.pathname = '/sse';
 }
 if (token && sse.protocol === 'http:' && !/^(localhost|127\.|\[::1\])/.test(sse.host)) {
-  process.stderr.write('dureclaw-orca: warning: the token is sent over plain http to ' + sse.host + '; use a private network or https.\n');
+  say('warning: the token is sent over plain http to ' + sse.host + '; use a private network or https.');
 }
 const auth = token ? { authorization: 'Bearer ' + token } : {};
 const out = (message) => process.stdout.write(JSON.stringify(message) + '\n');
@@ -58,7 +72,7 @@ const forward = async (line) => {
   await opened;
   let failure = '';
   try {
-    const response = await fetch(post, { method: 'POST', headers: { ...auth, 'content-type': 'application/json' }, body: line });
+    const response = await fetch(post, { method: 'POST', headers: { ...auth, 'content-type': 'application/json' }, body: line, signal: stop.signal });
     await response.arrayBuffer();
     if (!response.ok) {
       failure = 'HTTP ' + response.status;
@@ -67,7 +81,7 @@ const forward = async (line) => {
     failure = error.message;
   }
   if (failure) {
-    process.stderr.write('dureclaw-orca: request failed: ' + failure + '\n');
+    say('request failed: ' + failure);
     let id;
     try {
       id = JSON.parse(line).id;
@@ -82,12 +96,12 @@ require('readline').createInterface({ input: process.stdin }).on('line', (line) 
   if (line.trim()) {
     chain = chain.then(() => forward(line));
   }
-}).on('close', () => chain.then(() => process.exit(0)));
+}).on('close', () => chain.then(() => quit(0)));
 const dispatch = (event, data) => {
   if (event === 'endpoint') {
     const target = new URL(data, sse);
     if (target.origin !== sse.origin) {
-      die('the endpoint tried to redirect messages to another origin.');
+      return quit(1, 'the endpoint tried to redirect messages to another origin.');
     }
     post = target;
     ready();
@@ -98,16 +112,15 @@ const dispatch = (event, data) => {
   }
 };
 (async () => {
-  const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), 15000);
+  const timer = setTimeout(() => stop.abort(), 15000).unref();
   let response;
   try {
-    response = await fetch(sse, { headers: { ...auth, accept: 'text/event-stream' }, signal: abort.signal });
+    response = await fetch(sse, { headers: { ...auth, accept: 'text/event-stream' }, signal: stop.signal });
   } catch (error) {
-    die('cannot reach ' + sse.origin + ': ' + (error.cause ? error.cause.message : error.message));
+    return quit(1, 'cannot reach ' + sse.origin + ': ' + (error.cause ? error.cause.message : error.message));
   }
   if (!response.ok) {
-    die(sse.origin + ' answered HTTP ' + response.status + (response.status === 401 ? ' (check the token)' : '') + '.');
+    return quit(1, sse.origin + ' answered HTTP ' + response.status + (response.status === 401 ? ' (check the token)' : '') + '.');
   }
   opened.then(() => clearTimeout(timer));
   const decoder = new TextDecoder();
@@ -133,5 +146,5 @@ const dispatch = (event, data) => {
       }
     }
   } catch {}
-  die('the connection to ' + sse.origin + ' closed.');
+  quit(1, 'the connection to ' + sse.origin + ' closed.');
 })();
