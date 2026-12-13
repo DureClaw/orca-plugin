@@ -1,7 +1,21 @@
 # DureClaw for Orca
 
-Connect the agents [Orca](https://github.com/stablyai/orca) launches to your own
-[DureClaw](https://dureclaw.baryon.ai) devices.
+**DureClaw connects your computers to the coding tool you already use, not only to Claude.
+In [Orca](https://github.com/stablyai/orca), this plugin is the native way in:** it connects
+the agents Orca launches to your own [DureClaw](https://dureclaw.baryon.ai) devices.
+
+Where DureClaw plugs in, by kind of connection:
+
+- **Orca, native plugin (this repository).** Installed from Orca; every agent Orca launches
+  gets the `dureclaw` tools.
+- **Other coding tools, over MCP (set up in each tool).** The
+  [DureClaw README](https://github.com/DureClaw/dureclaw#readme) documents the setup for
+  Codex, Cursor, VS Code, Gemini CLI (as an extension) and Claude Code (as a plugin), and the
+  same MCP server works in other MCP-compatible coding tools. Those setups are DureClaw's
+  own; this plugin neither installs nor tests them.
+- **Agent Skills (instructions only).** DureClaw also ships `SKILL.md` files that tell an
+  agent when and how to use the bus. Installing the skills alone does not connect a tool to
+  your devices; that needs one of the two connections above.
 
 The plugin adds one MCP server, `dureclaw`, to Orca. It forwards the agent's MCP messages to
 the DureClaw remote MCP endpoint **you** configure, so an agent in Orca can list your nodes,
@@ -9,9 +23,10 @@ send one of them a task (for example a build on your Windows PC) and read the re
 
 [한국어 빠른 시작](README.ko.md)
 
-> **Status: 0.1.0, early.** Verified with Orca 1.4.309 on macOS against a local test fixture
-> and against the public DureClaw MCP server code with no bus attached. It has **not** yet been
-> verified against a real DureClaw server with a real Windows node. See
+> **Status: 0.1.0, early.** Verified with Orca on macOS against a local test fixture, and end
+> to end against a real DureClaw server: an Orca-launched agent sent a build to a physical
+> Windows PC through this plugin and the result came back. Installing from GitHub with
+> `orca plugin install` has not been verified yet. See
 > [Compatibility](#compatibility-what-was-and-was-not-verified).
 
 ## What it does and does not do
@@ -47,7 +62,7 @@ but tasks go nowhere: fix the server side first.
 ## 1. Install
 
 ```sh
-orca plugin install DureClaw/orca-plugin
+orca plugin install DureClaw/orca-plugin-dureclaw
 ```
 
 Orca refuses the first time and prints what the plugin would be granted: one MCP server named
@@ -187,9 +202,10 @@ a `command` that reads your config and bridges stdio to that endpoint. Orca also
 | Install path: `orca plugin dev load` + approval, server listed by `orca mcp list` | Verified on Orca 1.4.309, macOS. |
 | An Orca-launched agent (Claude Code terminal) calling `get_presence`, `send_task`, `get_notifications` through the plugin | Verified against the **local fixture** in [`test/`](test/fixture-server.mjs). The fixture returns canned text; nothing was built. |
 | Wire compatibility with the public DureClaw MCP server (`@dureclaw/mcp` 0.5.9, SSE mode, on loopback, **no bus**) | Verified: bearer auth, handshake, tool list and tool calls pass through. Rejected token reported as 401. |
-| A real DureClaw server with nodes attached | **Not verified.** |
-| A real build on a real Windows node, result back in Orca | **Not verified.** The steps in section 4 follow DureClaw's documented tools but have not been run end to end. |
-| `orca plugin install DureClaw/orca-plugin` from GitHub | Not verified before the first merge; only the development-folder path was exercised. |
+| A real DureClaw server with nodes attached | Verified with Orca 1.4.308 on macOS, plugin loaded as a development folder: an Orca-launched Claude Code agent called `get_presence` through the plugin and got the real connected nodes, including a physical Windows PC. |
+| A real build on a real Windows node, result back in Orca | Verified on a physical Windows 11 x64 PC running the DureClaw agent with Node 24.15.0. The agent in Orca sent one task with `send_task`; the PC fetched this repository at the tested commit into a new temporary folder, rebuilt `orca-plugin.json` with `node scripts/build-manifest.mjs` (byte-identical to the committed file), ran the adapter tests (8 of 8 pass) and removed the folder. `get_notifications` reported the finished task in Orca. Limit: `get_notifications` shortens long output, so the complete output and exit code were read from the DureClaw server's task record. |
+| Adapter shutdown on Windows with Node 24 | Fixed and covered. On Node 24.15.0 on Windows, 0.1.0 as first merged exited with `0xC0000409` instead of `0` or `1` when it stopped after forwarding a request; the adapter no longer calls `process.exit()` with a stream open. CI runs Node 18, 22, 24 and 24.15.0 on Windows. |
+| `orca plugin install DureClaw/orca-plugin-dureclaw` from GitHub | **Not verified.** Only the development-folder path was exercised. |
 | Orca on Windows or Linux as the host | Not verified in Orca. The adapter's own tests run on Linux, macOS and Windows in CI. |
 | Agents other than Claude Code | Not verified. Orca hands every agent the same command. |
 | Streamable HTTP DureClaw endpoints | Not supported; none is documented today. |

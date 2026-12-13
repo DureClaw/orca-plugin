@@ -98,7 +98,7 @@ test('environment variables override the config file', async () => {
     const tools = await adapter.request('tools/list', {})
     assert.equal(tools.result.tools.length, 3)
     adapter.end()
-    await adapter.exited
+    assert.equal((await adapter.exited).code, 0)
   } finally {
     await fixture.close()
   }
@@ -154,7 +154,7 @@ test('answers a request with a JSON-RPC error when the endpoint rejects it', asy
     assert.equal(reply.error.code, -32000)
     assert.match(reply.error.message, /HTTP 404/)
     adapter.end()
-    await adapter.exited
+    assert.equal((await adapter.exited).code, 0)
   } finally {
     await fixture.close()
   }
