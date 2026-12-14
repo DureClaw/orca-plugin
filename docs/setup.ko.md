@@ -17,6 +17,10 @@
 [DureClaw 서버 및 운영체제별 가이드](https://dureclaw.baryon.ai/start/) ·
 [Tailscale 다운로드](https://tailscale.com/download) · [DureClaw의 Headscale 안내](https://dureclaw.baryon.ai/#safe)
 
+v0.5.7 서버 바이너리를 직접 실행할 때는 `OAH_BIND_IP`에 서버의 사설 IP를 설정하세요.
+`HOST`를 설정해도 바이너리가 자동으로 감지한 Tailscale IP를 사용할 수 있습니다. 시작 로그에서
+실제로 수신하는 주소와 포트를 확인하세요.
+
 **확인:** 원격 컴퓨터와 코딩 도구를 실행하는 컴퓨터에서 `tailscale ping SERVER-TAILNET-HOST`를
 실행하세요. 서버의 Tailscale IP 또는 호스트 이름을 사용합니다. 코딩 도구가 서버에서 실행된다면
 원격 컴퓨터에서만 접속을 확인하면 됩니다.
@@ -25,14 +29,22 @@
 ## 2. 원격 Agent 설치
 
 작업을 맡길 Windows PC마다 별도의 **DureClaw Agent**를 설치합니다. 설치 프로그램에 서버의
-노드 연결 주소(예: `ws://SERVER-TAILNET-HOST:4000`)를 입력하고 `builder` 역할을 선택한 뒤
-Agent를 실행하세요. 서버에서 다른 노드 포트를 쓰면 해당 포트를 입력하세요. macOS, Linux,
-라즈베리파이는 운영체제별 가이드를 참고하세요.
+노드 연결 주소(예: `ws://SERVER-TAILNET-HOST:4000`)를 입력하고 역할 입력란에 기본값
+`builder`를 그대로 둔 뒤 Agent를 실행하세요. 서버에서 다른 노드 포트를 쓰면 해당 포트를
+입력하세요. macOS, Linux, 라즈베리파이는 운영체제별 가이드를 참고하세요.
 [공식 Windows Agent 설치 프로그램(x64)](https://github.com/DureClaw/homepage/releases/download/v0.5.7/DureClaw-Agent-Setup-0.5.7.exe) ·
 [DureClaw 운영체제별 가이드](https://dureclaw.baryon.ai/start/)
 
-**확인:** DureClaw 서버 제어판의 기기 목록에 그 컴퓨터가 나타나는지 확인하세요. Agent는 해당
-컴퓨터에서 빌드를 실행하고 버스를 통해 결과를 돌려줍니다.
+설치 프로그램에서 서버에 접속할 수 없다고 나오면 Windows PC에서 서버의 호스트 이름과 노드
+포트를 확인하세요. PowerShell에서 실제 호스트 이름과 포트로
+`Test-NetConnection SERVER-TAILNET-HOST -Port 4000`을 실행해 `TcpTestSucceeded : True`가
+나오는지 확인합니다.
+
+**확인:** DureClaw 서버 제어판을 여세요. 새 Agent가 승인 대기 중이면 해당 컴퓨터의 등록을
+승인하고 기기 목록에서 온라인으로 표시되는지 확인하세요. 아직 Work Key가 없는 새 서버에서는
+Agent가 연결된 상태로 대기하다가 Work Key가 생성되면(다음 단계에서 MCP 서비스가 연결될 때
+자동으로 만들어집니다) 참가해 `get_presence`에 표시됩니다. Agent는 해당 컴퓨터에서 빌드를
+실행하고 버스를 통해 결과를 돌려줍니다.
 
 ## 3. 코딩 도구 연결
 
@@ -55,6 +67,12 @@ Agent를 실행하세요. 서버에서 다른 노드 포트를 쓰면 해당 포
    `"transport": "sse"`와 `"connected": true`가 나오는지 확인합니다. 이 결과는 원격 MCP에
    접속할 수 있고 서비스가 DureClaw 버스에 연결됐다는 뜻입니다.
    [DureClaw SSE 서버 설정](https://github.com/DureClaw/dureclaw/blob/main/mcp/src/index.ts#L27-L36)
+
+   SSE에는 최신 Bun 릴리스를 사용하세요. 루프백 테스트에서 Bun 1.0.25는 `/health`에서 버스에
+   연결됐다고 응답했지만, Orca 플러그인은 첫 SSE 이벤트를 기다리다 시간 초과로 종료됐습니다.
+   Bun 1.4.5에서는 첫 이벤트가 전달됐고 플러그인이 `get_presence`를 완료했습니다. 이전 버전의
+   Bun에서 이 시간 초과가 발생하면 서버의 Bun을 업데이트하고 SSE 서비스를 재시작한 뒤 새 코딩
+   세션에서 다시 확인하세요.
 3. Orca의 코딩 에이전트가 실행되는 컴퓨터에 `~/.dureclaw/orca-plugin.json`을 만듭니다.
    Windows 경로는 `%USERPROFILE%\.dureclaw\orca-plugin.json`입니다.
 
@@ -119,12 +137,22 @@ PHOENIX_URL = "ws://SERVER-TAILNET-HOST:4000"
   새 세션을 시작하세요. Codex에서는 서버가 비밀값을 요구하는 경우 실행 환경에 같은
   `OAH_SECRET`이 설정돼 있는지 확인하세요.
 - **연결이 끊겼거나 노드가 없음:** `connected`가 false면 MCP 서비스의 버스 연결을 확인하세요.
-  버스는 연결돼 있고 노드만 없으면 Agent 실행 상태와 서버 제어판의 승인 상태를 확인하세요.
+  새 Codex 세션에서는 MCP 프로세스가 버스에 연결되도록 몇 초 기다린 뒤 `get_presence`를 다시
+  호출하세요. 버스는 연결돼 있고 노드만 없으면 Agent 실행 상태, 서버 제어판의 승인 상태,
+  그리고 Work Key 생성 여부(MCP 서비스가 연결되면 자동으로 생성됩니다)를 확인하세요.
 
 ## 5. Windows에서 샘플 빌드 실행
 
-.NET SDK가 설치돼 있고, 본인이 소유했거나 사용 허락을 받은 노드를 사용하세요.
-`builder@WINDOWS-PC`를 앞에서 확인한 노드 이름으로 바꿔 다음과 같이 요청할 수 있습니다.
+본인이 소유했거나 사용 허락을 받은 노드를 사용하세요. .NET SDK를 설치하고 Windows Agent의
+`PATH`에서 `dotnet`을 실행할 수 있는지 확인하세요. Agent를 시작한 뒤에 .NET SDK를 설치했다면
+바뀐 `PATH`가 반영되도록 Agent를 재시작하세요. 아래와 같은 자연어 작업을 처리하려면 Agent
+실행 계정에 지원되는 코딩 백엔드도 설정돼 있어야 합니다(기본 Windows 정책에서 `[SHELL]`
+명령은 코딩 백엔드 없이 직접 실행됩니다). 실행 파일이 없어 자연어 작업이 차단되면 Agent가
+사용하는 백엔드를 확인하고 해당 실행 파일이 Agent의 `PATH`에 있는지 확인하세요.
+
+`builder@WINDOWS-PC`를 `get_presence`에서 확인한 정확한 `name`으로 바꾸세요(Windows에서는
+기본적으로 15자 컴퓨터 이름을 쓰므로 Tailscale 호스트 이름보다 짧을 수 있습니다). 다음과 같이
+요청할 수 있습니다.
 
 > DureClaw로 `builder@WINDOWS-PC`에 작업을 하나 보내 줘. 새 임시 폴더에서
 > `dotnet new console -o dureclaw-sample`과 `dotnet build dureclaw-sample`을 실행하고,
