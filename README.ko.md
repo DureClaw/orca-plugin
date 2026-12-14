@@ -29,6 +29,31 @@
 
 [설치 가이드](docs/setup.ko.md)에서 네트워크 접속 확인부터 Windows 빌드 결과 확인까지 따라 할 수 있습니다.
 
+## 운영체제 및 플랫폼별 고려 사항
+
+머신을 연결하기 전에 각 OS에 맞는 서버·워커 패키지와 운영 제약 사항을 확인하세요(전체
+바이너리 표와 세부 안내는
+[운영체제 및 플랫폼별 고려 사항](docs/setup.ko.md#운영체제-및-플랫폼별-고려-사항) 참고).
+
+- **서버 OS(macOS / Windows / Linux):** v0.5.7은 macOS Apple Silicon, Windows x64,
+  Linux x86_64/arm64 서버 사전빌드(및 미서명 macOS `.dmg`·Windows x64 트레이 설치 프로그램)를
+  제공합니다. **Intel Mac**과 **Windows ARM64**용 서버 사전빌드는 공개되지 않았으므로 Intel
+  Mac에서는 Docker를 사용하세요. 서버는 `OAH_BIND_IP`로, 별도 Bun SSE 서비스(`:4001`)는
+  `--host`로 사설망에 바인드하고 최신 Bun을 사용하며 서버 절전을 끄세요(SSE가 끊기면 Orca는
+  새 세션이 필요합니다).
+  [서버 OS 가이드](docs/setup.ko.md#서버-os-고려-사항)
+- **원격 Agent OS(Windows / macOS / Linux):** v0.5.7은 Windows x64(설치 프로그램·단독 `.exe`),
+  macOS Apple Silicon/Intel, Linux x64/arm64 워커 바이너리를 제공합니다(32비트 ARM은 JS/Python
+  폴백). **Windows ARM64** 네이티브 `oah-agent` 바이너리는 없으므로 ARM64 Node.js로
+  `agent.ps1`을 실행하거나 x64 에뮬레이션을 사용하세요. 워커는 아웃바운드 연결만 사용하며
+  절전 해제 후 자동 재연결되고, 자연어 작업을 처리하려면 빌드 도구와 코딩 백엔드가 `PATH`에
+  있어야 합니다.
+  [원격 Agent OS 가이드](docs/setup.ko.md#원격-agent-os-및-플랫폼별-고려-사항)
+- **이종 OS 라우팅 및 확인:** `[SHELL]`은 Windows에서 `cmd.exe /c`, macOS/Linux에서 `sh -c`로
+  실행됩니다. 여러 OS가 `builder` 같은 역할을 공유할 때는 반드시 `get_presence`로 `os`·`arch`·`capabilities`를
+  확인한 뒤 `send_task`의 `to`에 정확한 노드 이름을 지정하세요.
+  [이종 OS 라우팅](docs/setup.ko.md#이종-os-라우팅-및-검증)
+
 ## 다른 코딩 도구
 
 Codex, Cursor, VS Code의 MCP 연결과 Gemini CLI 확장, Claude Code 플러그인의 설치 방법이

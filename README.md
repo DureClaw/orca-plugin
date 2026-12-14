@@ -31,6 +31,31 @@ Run a build on another computer from the coding tool you already use. The
 The [installation guide](docs/setup.md) walks through each check, from network reachability
 to seeing the result of a Windows build.
 
+## OS and platform considerations
+
+Choose the right server and worker packages for your machines before setting up the fleet
+(details and full binary matrices in
+[OS and platform considerations](docs/setup.md#os-and-platform-considerations)):
+
+- **Server OS (macOS / Windows / Linux):** v0.5.7 publishes prebuilt server binaries for
+  macOS Apple Silicon, Windows x64, and Linux x86_64/arm64 (plus unsigned macOS `.dmg` and
+  Windows x64 tray installers). **Intel Mac** and **Windows ARM64** have no v0.5.7 prebuilt
+  server archive—use Docker on Intel Mac. Bind the server privately with `OAH_BIND_IP`, bind
+  the separate Bun SSE service (`:4001`) with `--host`, use a current Bun release for SSE,
+  and keep server sleep disabled (dropped SSE streams require a new Orca session).
+  [Server OS guide](docs/setup.md#server-os-considerations)
+- **Worker Agent OS (Windows / macOS / Linux):** v0.5.7 publishes native Agent binaries for
+  Windows x64 (installer or standalone `.exe`), macOS Apple Silicon and Intel, and Linux
+  x64/arm64 (with JS/Python fallbacks on 32-bit ARM). **Windows ARM64** has no native
+  `oah-agent` binary—use `agent.ps1` with ARM64 Node.js or x64 emulation. Workers connect
+  outbound only (no inbound firewall ports), reconnect automatically after sleep, and need
+  build toolchains plus a coding backend on `PATH` for natural-language tasks.
+  [Worker Agent OS guide](docs/setup.md#worker-agent-os-and-platform-considerations)
+- **Cross-OS routing & verification:** `[SHELL]` uses `cmd.exe /c` on Windows and `sh -c` on
+  macOS/Linux. Always inspect `os`, `arch`, and `capabilities` via `get_presence` and pass
+  an explicit `to` target in `send_task` when multiple OSes share a role such as `builder`.
+  [Cross-OS routing](docs/setup.md#cross-os-routing-and-verification)
+
 ## Other coding tools
 
 MCP setup is documented for Codex, Cursor, and VS Code, alongside a Gemini CLI extension
