@@ -39,7 +39,9 @@ v0.5.7 서버 바이너리를 직접 실행할 때는 `OAH_BIND_IP`에 서버의
 나오는지 확인합니다.
 
 **확인:** DureClaw 서버 제어판을 여세요. 새 Agent가 승인 대기 중이면 해당 컴퓨터의 등록을
-승인하고 기기 목록에서 온라인으로 표시되는지 확인하세요. Agent는 해당 컴퓨터에서 빌드를
+승인하고 기기 목록에서 온라인으로 표시되는지 확인하세요. 아직 Work Key가 없는 새 서버에서는
+Agent가 연결된 상태로 대기하다가 Work Key가 생성되면(다음 단계에서 MCP 서비스가 연결될 때
+자동으로 만들어집니다) 참가해 `get_presence`에 표시됩니다. Agent는 해당 컴퓨터에서 빌드를
 실행하고 버스를 통해 결과를 돌려줍니다.
 
 ## 3. 코딩 도구 연결
@@ -134,17 +136,21 @@ PHOENIX_URL = "ws://SERVER-TAILNET-HOST:4000"
   `OAH_SECRET`이 설정돼 있는지 확인하세요.
 - **연결이 끊겼거나 노드가 없음:** `connected`가 false면 MCP 서비스의 버스 연결을 확인하세요.
   새 Codex 세션에서는 MCP 프로세스가 버스에 연결되도록 몇 초 기다린 뒤 `get_presence`를 다시
-  호출하세요. 버스는 연결돼 있고 노드만 없으면 Agent 실행 상태와 서버 제어판의 승인 상태를
-  확인하세요.
+  호출하세요. 버스는 연결돼 있고 노드만 없으면 Agent 실행 상태, 서버 제어판의 승인 상태,
+  그리고 Work Key 생성 여부(MCP 서비스가 연결되면 자동으로 생성됩니다)를 확인하세요.
 
 ## 5. Windows에서 샘플 빌드 실행
 
 본인이 소유했거나 사용 허락을 받은 노드를 사용하세요. .NET SDK를 설치하고 Windows Agent의
-`PATH`에서 `dotnet`을 실행할 수 있는지 확인하세요. 아래와 같은 자연어 작업을 처리하려면 Agent
-실행 계정에 지원되는 코딩 백엔드도 설정돼 있어야 합니다. 실행 파일이 없어 작업이 차단되면
-Agent가 사용하는 백엔드를 확인하고 해당 실행 파일이 Agent의 `PATH`에 있는지 확인하세요.
+`PATH`에서 `dotnet`을 실행할 수 있는지 확인하세요. Agent를 시작한 뒤에 .NET SDK를 설치했다면
+바뀐 `PATH`가 반영되도록 Agent를 재시작하세요. 아래와 같은 자연어 작업을 처리하려면 Agent
+실행 계정에 지원되는 코딩 백엔드도 설정돼 있어야 합니다(기본 Windows 정책에서 `[SHELL]`
+명령은 코딩 백엔드 없이 직접 실행됩니다). 실행 파일이 없어 자연어 작업이 차단되면 Agent가
+사용하는 백엔드를 확인하고 해당 실행 파일이 Agent의 `PATH`에 있는지 확인하세요.
 
-`builder@WINDOWS-PC`를 앞에서 확인한 노드 이름으로 바꿔 다음과 같이 요청할 수 있습니다.
+`builder@WINDOWS-PC`를 `get_presence`에서 확인한 정확한 `name`으로 바꾸세요(Windows에서는
+기본적으로 15자 컴퓨터 이름을 쓰므로 Tailscale 호스트 이름보다 짧을 수 있습니다). 다음과 같이
+요청할 수 있습니다.
 
 > DureClaw로 `builder@WINDOWS-PC`에 작업을 하나 보내 줘. 새 임시 폴더에서
 > `dotnet new console -o dureclaw-sample`과 `dotnet build dureclaw-sample`을 실행하고,

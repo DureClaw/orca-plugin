@@ -40,7 +40,10 @@ and look for `TcpTestSucceeded : True`.
 
 **Check:** Open the DureClaw Server dashboard. If the new Agent is waiting for approval,
 approve that computer's registration, then check that it appears online in the device
-list. The Agent runs the build on that computer and returns the result through the bus.
+list. On a new server with no Work Key yet, the Agent connects and waits until a Work Key
+is created (which happens automatically when your MCP service connects in the next step),
+then joins and appears in `get_presence`. The Agent runs the build on that computer and
+returns the result through the bus.
 
 ## 3. Connect your coding tool
 
@@ -139,17 +142,24 @@ registered Codex server is an earlier checkpoint.
 - **Presence is disconnected or empty:** If `connected` is false, check the MCP service's
   connection to the bus. In a fresh Codex session, allow a few seconds for the MCP
   process to join the bus and call `get_presence` again. If the bus is connected but
-  your node is absent, check the Agent and its approval status in the server dashboard.
+  your node is absent, check that the Agent is running, check its approval status in the
+  server dashboard, and make sure a Work Key exists (connecting the MCP service creates
+  one automatically).
 
 ## 5. Run a sample Windows build
 
 Use a node you own or are authorized to use. Install the .NET SDK and make sure
-`dotnet` is on the Windows Agent's `PATH`. The Agent also needs a supported coding
-backend configured for its account to handle a natural-language task like this one.
-If a task is blocked because a backend executable is missing, check which backend the
-Agent uses and make sure that executable is on its `PATH`.
+`dotnet` is on the Windows Agent's `PATH`; if you installed the SDK after starting the
+Agent, restart the Agent so it picks up the updated `PATH`. The Agent also needs a
+supported coding backend configured for its account to handle a natural-language task
+like this one (direct `[SHELL]` commands run without a coding backend under the default
+Windows policy). If a natural-language task is blocked because a backend executable is
+missing, check which backend the Agent uses and make sure that executable is on its
+`PATH`.
 
-Replace `builder@WINDOWS-PC` with the name you saw in presence. Here is a sample prompt:
+Replace `builder@WINDOWS-PC` with the exact `name` you saw in `get_presence` (Windows
+uses the 15-character computer name by default, which can be shorter than the Tailscale
+hostname). Here is a sample prompt:
 
 > Use DureClaw to send one task to `builder@WINDOWS-PC`. In a new temporary directory,
 > run `dotnet new console -o dureclaw-sample` and `dotnet build dureclaw-sample`.
