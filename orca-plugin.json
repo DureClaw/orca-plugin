@@ -4,7 +4,7 @@
   "execution": "declarative",
   "id": "dureclaw",
   "name": "DureClaw",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Dispatch builds, tests, and shell tasks from Orca agents to your Windows, macOS, Linux, and browser DureClaw nodes over your private remote MCP endpoint.",
   "author": {
     "name": "DureClaw",

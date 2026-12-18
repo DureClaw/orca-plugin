@@ -6,7 +6,7 @@
 
 **Dispatch builds, tests, and shell tasks to your Windows, macOS, Linux, and browser nodes—from Orca agents or stateless REST calls.**
 
-[![Orca Plugin](https://img.shields.io/badge/Orca_Plugin-v0.1.0-0284c7?style=flat-square)](https://orca.dev/plugins/dureclaw/orca-plugin-dureclaw)
+[![Orca Plugin](https://img.shields.io/badge/Orca_Plugin-v0.2.0-0284c7?style=flat-square)](https://orca.dev/plugins/dureclaw/orca-plugin-dureclaw)
 [![Execution](https://img.shields.io/badge/execution-declarative-0f766e?style=flat-square)](#security--permissions)
 [![Capabilities](https://img.shields.io/badge/capabilities-none-15803d?style=flat-square)](#security--permissions)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-334155?style=flat-square)](#development)

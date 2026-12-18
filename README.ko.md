@@ -6,7 +6,7 @@
 
 **Orca 코딩 에이전트나 무상태 REST 호출로 원격 Windows·macOS·Linux·브라우저 노드에 빌드·테스트·셸 작업을 직접 맡기세요.**
 
-[![Orca 커뮤니티 플러그인](https://img.shields.io/badge/Orca_Plugin-v0.1.0-0284c7?style=flat-square)](https://orca.dev/plugins/dureclaw/orca-plugin-dureclaw)
+[![Orca 커뮤니티 플러그인](https://img.shields.io/badge/Orca_Plugin-v0.2.0-0284c7?style=flat-square)](https://orca.dev/plugins/dureclaw/orca-plugin-dureclaw)
 [![실행 수준](https://img.shields.io/badge/execution-declarative-0f766e?style=flat-square)](#보안-및-권한)
 [![호스트 권한](https://img.shields.io/badge/capabilities-none-15803d?style=flat-square)](#보안-및-권한)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-334155?style=flat-square)](README.md#development)
